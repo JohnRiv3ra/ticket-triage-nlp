@@ -13,10 +13,11 @@ class TicketDB(Base):
     fecha: Mapped[datetime] = mapped_column(default=datetime.now)
     texto: Mapped[str]
     categoria: Mapped[str]
+    categoria_humana: Mapped[str | None]
     prioridad: Mapped[str]
     confianza: Mapped[float]
     revision_humana: Mapped[bool]
-
+    
 
 Base.metadata.create_all(motor)
 print("Base de datos lista")

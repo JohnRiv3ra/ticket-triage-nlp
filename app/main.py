@@ -35,6 +35,7 @@ def fila_a_diccionario(fila):
         "fecha": fila.fecha,
         "texto": fila.texto,
         "categoria": fila.categoria,
+        "categoria_humana": fila.categoria_humana,
         "prioridad": fila.prioridad,
         "confianza": fila.confianza,
         "revision_humana": fila.revision_humana
@@ -95,7 +96,7 @@ def corregir_ticket(id_ticket: int, correccion: Correccion):
         fila = sesion.get(TicketDB, id_ticket)
         if fila is None:
             raise HTTPException(status_code=404, detail="Ticket no encontrado")
-        fila.categoria = correccion.categoria
+        fila.categoria_humana = correccion.categoria
         fila.revision_humana = False
         sesion.commit()
         return fila_a_diccionario(fila)
