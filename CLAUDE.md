@@ -57,7 +57,7 @@ Cuando el modelo en inglés funcione, agregar español y **comparar con métrica
 | 0. Entorno | 1 semana | Python, VS Code, Git, GitHub | ✅ Completada |
 | 1. Python | 3 semanas | Variables, funciones, listas, diccionarios, archivos | ✅ Completada (7 sesiones, 2026-10-25 → 2026-10-30) |
 | 2. El modelo | 4 semanas | pandas, limpieza de texto, TF-IDF, métricas (accuracy, F1, matriz de confusión) | ✅ Completada (19 sesiones, 2026-10-30 → 2026-11-09) |
-| 3. API | 3 semanas | FastAPI, endpoints, SQLite | 🔄 En curso (10 sesiones desde 2026-11-10) |
+| 3. API | 3 semanas | FastAPI, endpoints, SQLite | 🔄 En curso (11 sesiones desde 2026-11-10) |
 | 4. Web básica | 4 semanas | HTML, CSS, JavaScript | ⏳ |
 | 5. React | 4 semanas | Componentes, estado, llamadas a la API | ⏳ |
 | 6. Pulido | 2–3 semanas | README, despliegue, extras | ⏳ |
@@ -524,11 +524,22 @@ Cuando el modelo en inglés funcione, agregar español y **comparar con métrica
   - **Problema detectado:** el ticket 3 ahora dice `Technical Support` con `confianza 0.48`, pero ese 0.48 era la seguridad en **Billing**, y lo que dijo el modelo se perdió (el lapicero lo tachó). Idea: guardar **lo que dijo el modelo** y **lo que corrigió la persona** por separado → contar errores del modelo y **reentrenar** con las correcciones.
   - Ya tengo el ciclo completo: llega → el modelo opina → las reglas mandan a revisión → **la persona corrige** → sale de la bandeja 🎉.
 
+- **2026-11-29 — Fase 3, sesión 11 (guardar la corrección sin borrar al modelo).** En `app/basedatos.py` y `app/main.py`.
+  - Volví tras ~8 días.
+  - Repaso: `POST` crea / `PATCH` corrige ✅; de dónde vienen los datos del `PATCH` → "no sé" → **cuál** = la **dirección** (`/tickets/3`), **qué** = el **cuerpo** (JSON), como un sobre y su carta. `revision_humana = False` ✅ (lo razoné por el significado). 404 vs. 200 `[]` → dije **500 en los dos** ❌ (**tercera sesión** con este tema). Analogía nueva de la pastelería: "dame **el** pastel #99" → 404; "dame **los** de fresa" → 200 `[]`; "la pastelería se incendió" → 500.
+  - Diseño: elegí **agregar otra casilla** ✅ y "guardar solo a veces". Con la tabla siempre / a veces llegué a que lo del **modelo** existe **siempre** y la corrección **solo a veces** → `categoria` (modelo, nunca se toca) + **`categoria_humana`** nueva, que queda vacía hasta que alguien corrija. Analogía: boleta del mesero (siempre) + nota del jefe con lapicero (a veces).
+  - `categoria_humana: Mapped[str | None]` = "texto **o** nada" (como `str | None = None` en los filtros). La misma "nada" tiene tres nombres: `None` (Python), `NULL` (SQL), `null` (JSON).
+  - Predije el error de `create_all` con la razón correcta ✅ (no agrega columnas a una hoja que ya existe). El traceback mostraba la pregunta en SQL con `tickets.categoria_humana` y `WHERE tickets.id = ?` / `parameters: (2,)` → había ejecutado `GET /tickets/{id}`, no la lista. Arreglo igual que en la sesión 5: Ctrl+C → `Remove-Item data\tickets.db` → encender → `[]` (predicción ✅).
+  - Dije que `categoria_humana` saldría `null`, pero **no aparecía**: faltaba en `fila_a_diccionario` (otra vez: **el archivador decide qué se guarda; el mesero decide qué se muestra**). Lo revisé en vez de quedarme con la predicción. Una línea en `fila_a_diccionario` → la casilla aparece en los **4** endpoints (lo que se gana con la refactorización de la sesión 6). Predije 8 claves ✅.
+  - `PATCH`: no encontraba las líneas → **Ctrl+G** + número de línea. Cambié **los dos lados**: `fila.categoria_humana = correccion.categoria_humana` → habría dado **500** (`AttributeError`: el formulario `Correccion` solo tiene `categoria`). Lo descubrí yo leyendo el formulario. **Izquierda del `=`** = casilla de la hoja (`TicketDB`); **derecha** = casilla del formulario (`Correccion`): dos moldes con nombres propios.
+  - `PATCH /tickets/2` con `{"categoria": "Technical Support"}` → `categoria: Product Support`, `categoria_humana: Technical Support`, `revision_humana: false` (3 predicciones ✅ ✅ ✅). Ahora `confianza 0.93` **cuadra**: es la seguridad del modelo en la categoría que sigue guardada (en la sesión 10, el 0.48 quedaba junto a otra categoría).
+  - Con esto ya se puede medir: tickets donde `categoria_humana` ≠ `categoria` = **errores del modelo** → base para reentrenar con correcciones (idea para la Fase 6 / README).
+
 ## Próximo paso
-**Fase 3, sesión 11: guardar la corrección sin perder lo que dijo el modelo.**
-- Repaso corto: qué hace `PATCH` y en qué se diferencia de `POST`; de dónde vienen el `id` (dirección) y la corrección (cuerpo); por qué `revision_humana = False` después de corregir; 404 (no existe) vs. 200 `[]` (lista sin coincidencias).
-- Para qué: hoy el lapicero **borra** la categoría del modelo. Agregar columnas como `categoria_humana` (o `categoria_modelo` + `categoria_final`) y quizás `revisado`. **Ojo:** `create_all` no agrega columnas a una hoja que ya existe → habrá que borrar `data/tickets.db` otra vez (sesión 5) o hablar de migraciones (Alembic).
-- Opcional: permitir corregir también la **prioridad** (casilla opcional en `Correccion`, `str | None = None`, y solo cambiarla si llega → `is not None`, como en los filtros).
+**Fase 3, sesión 12: corregir también la prioridad + ¿pasamos a la Fase 4?**
+- Repaso corto: por qué `categoria_humana` es la casilla nueva (y no la del modelo); `None` / `NULL` / `null`; izquierda vs. derecha del `=` en el `PATCH`; **404 vs. 200 `[]` vs. 500** (pastelería; repasarlo sí o sí).
+- Corregir la **prioridad**: `prioridad_humana: Mapped[str | None]` en la hoja (→ borrar `data/tickets.db` otra vez), casillas **opcionales** en `Correccion` (`str | None = None`) y en el `PATCH` cambiar cada una **solo si llega** (`is not None`, como en los filtros). Agregarla en `fila_a_diccionario`.
+- Opcional: endpoint o script que cuente en cuántos tickets corregidos el modelo se equivocó.
 - Después, evaluar si la Fase 3 está lista para pasar a la Fase 4 (HTML + CSS + JavaScript).
 - Predecir antes de ejecutar (aunque sea solo una letra), **escribiendo la predicción antes**.
 - Recordar: `(.venv)` activo; encender con `uvicorn`, no con ▷; **Ctrl+S** y, si algo no cambia, **reiniciar `uvicorn`**.
