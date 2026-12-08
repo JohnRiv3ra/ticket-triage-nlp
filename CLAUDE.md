@@ -57,8 +57,8 @@ Cuando el modelo en inglés funcione, agregar español y **comparar con métrica
 | 0. Entorno | 1 semana | Python, VS Code, Git, GitHub | ✅ Completada |
 | 1. Python | 3 semanas | Variables, funciones, listas, diccionarios, archivos | ✅ Completada (7 sesiones, 2026-10-25 → 2026-10-30) |
 | 2. El modelo | 4 semanas | pandas, limpieza de texto, TF-IDF, métricas (accuracy, F1, matriz de confusión) | ✅ Completada (19 sesiones, 2026-10-30 → 2026-11-09) |
-| 3. API | 3 semanas | FastAPI, endpoints, SQLite | 🔄 En curso (11 sesiones desde 2026-11-10) |
-| 4. Web básica | 4 semanas | HTML, CSS, JavaScript | ⏳ |
+| 3. API | 3 semanas | FastAPI, endpoints, SQLite | ✅ Completada (12 sesiones, 2026-11-10 → 2026-12-08) |
+| 4. Web básica | 4 semanas | HTML, CSS, JavaScript | 🔜 Siguiente |
 | 5. React | 4 semanas | Componentes, estado, llamadas a la API | ⏳ |
 | 6. Pulido | 2–3 semanas | README, despliegue, extras | ⏳ |
 
@@ -535,14 +535,26 @@ Cuando el modelo en inglés funcione, agregar español y **comparar con métrica
   - `PATCH /tickets/2` con `{"categoria": "Technical Support"}` → `categoria: Product Support`, `categoria_humana: Technical Support`, `revision_humana: false` (3 predicciones ✅ ✅ ✅). Ahora `confianza 0.93` **cuadra**: es la seguridad del modelo en la categoría que sigue guardada (en la sesión 10, el 0.48 quedaba junto a otra categoría).
   - Con esto ya se puede medir: tickets donde `categoria_humana` ≠ `categoria` = **errores del modelo** → base para reentrenar con correcciones (idea para la Fase 6 / README).
 
+- **2026-12-08 — Fase 3, sesión 12 (corregir también la prioridad) → ✅ Fase 3 completada.** En `app/basedatos.py` y `app/main.py`. (Empezó el 2026-12-02 y terminó el 2026-12-08.)
+  - Repaso: casilla nueva para no perder la predicción ✅; izquierda = hoja / derecha = formulario ✅ (pero la derecha es lo que escribió la **persona**, no el modelo). Ticket sin corregir → dije "lista vacía" ❌: es **`null`** (una **casilla** vacía) vs. **`[]`** (una **bandeja** sin tickets). Pastelería: `/tickets/99` → **404 ✅** (¡por fin!); lista sin coincidencias → no respondí (**200 `[]`**); pastelería incendiada → dije 505 ❌ → **500**. Trampa: sin `.pkl` la API ni siquiera enciende (se cargan al arrancar → `FileNotFoundError` en `uvicorn`).
+  - Configuré `/autocompact` (400k para todos los modelos): la bitácora guarda el progreso aunque se resuma la conversación.
+  - Con `categoria: str` obligatoria, mandar solo `{"prioridad": "high"}` → predije **404** ❌ → es **422** (falta una casilla obligatoria; `pydantic` rechaza **antes** de entrar a la función). Tabla: **422** = formulario mal llenado (pydantic), **404** = mi `if fila is None`, **500** = nadie lo atrapó.
+  - Formulario flexible: `categoria: str | None = None` y `prioridad: str | None = None`. Errores en el camino: primero las dejé **obligatorias** (`str` sin `= None`); después copié **`bool`** del ejemplo de los filtros. Lección: al copiar un patrón se copia la **forma** (`X | None = None`); el **tipo** se decide según el dato (`"high"` es texto, no sí/no).
+  - **Experimento con trampa** (antes de tocar el `PATCH`): ticket 2 ya corregido + `{"prioridad": "high"}` → predije 200 / `categoria_humana` borrada a `null` / `prioridad` igual (✅ ✅ ✅). Con **200 y sin error**, el sistema **borraba la corrección anterior** y no guardaba la prioridad: `correccion.categoria` valía `None` y la línea escribía igual.
+  - Arreglo: `if correccion.categoria is not None:` antes de escribir (como los filtros: "¿**mandó** la instrucción?"). Lo escribí bien solo.
+  - Me adelanté con la prioridad pero escribía en `fila.prioridad` (la del **modelo**) → lo razoné yo: hay que conservar la primera predicción → casilla **`prioridad_humana`** (en `TicketDB` y en `fila_a_diccionario`). Predije que había que borrar `tickets.db` y que en una empresa se usaría **Alembic** ✅.
+  - La línea del `PATCH` me costó **3 intentos**: `correccion.prioridad = fila.prioridad_humana` (lados al revés) → `correccion.prioridad_humana = fila.prioridad_humana` → `fila.prioridad_humana = correccion.prioridad_humana` (el error de la sesión 11, `AttributeError`) → ✅ `fila.prioridad_humana = correccion.prioridad`. Lo que funcionó: poner al lado la línea correcta de la categoría y desarmarla en una tabla. **Regla: `_humana` solo existe en la hoja (`fila`); el formulario (`correccion`) usa los nombres cortos.**
+  - Prueba final (`tickets.db` nuevo): `POST` "The app is slow" → `PATCH {"categoria": "Technical Support"}` → `PATCH {"prioridad": "high"}` → `Product Support / Technical Support / low / high` (4 predicciones ✅ ✅ ✅ ✅). La corrección de categoría **sobrevivió** al segundo `PATCH`.
+  - **Fase 3 completa.** La API clasifica (categoría, prioridad, confianza + reglas de revisión), guarda con fecha, lista con filtros y orden, muestra uno por `id` (404), corrige categoría y prioridad sin borrar al modelo, y tiene CORS para la página web. Queda para la Fase 6: contar errores del modelo con las correcciones y reentrenar.
+
 ## Próximo paso
-**Fase 3, sesión 12: corregir también la prioridad + ¿pasamos a la Fase 4?**
-- Repaso corto: por qué `categoria_humana` es la casilla nueva (y no la del modelo); `None` / `NULL` / `null`; izquierda vs. derecha del `=` en el `PATCH`; **404 vs. 200 `[]` vs. 500** (pastelería; repasarlo sí o sí).
-- Corregir la **prioridad**: `prioridad_humana: Mapped[str | None]` en la hoja (→ borrar `data/tickets.db` otra vez), casillas **opcionales** en `Correccion` (`str | None = None`) y en el `PATCH` cambiar cada una **solo si llega** (`is not None`, como en los filtros). Agregarla en `fila_a_diccionario`.
-- Opcional: endpoint o script que cuente en cuántos tickets corregidos el modelo se equivocó.
-- Después, evaluar si la Fase 3 está lista para pasar a la Fase 4 (HTML + CSS + JavaScript).
-- Predecir antes de ejecutar (aunque sea solo una letra), **escribiendo la predicción antes**.
-- Recordar: `(.venv)` activo; encender con `uvicorn`, no con ▷; **Ctrl+S** y, si algo no cambia, **reiniciar `uvicorn`**.
+**Fase 4, sesión 1: ¿qué es HTML? + mi primera página.**
+- Para qué: hasta ahora el "cliente" era `/docs`; la Fase 4 construye la **página web** (formulario para escribir el ticket + panel con la bandeja de revisión). En la analogía del restaurante, la página es **el cliente** que le habla al mesero (la API).
+- Las 3 piezas: **HTML** = el esqueleto (qué hay en la página), **CSS** = la ropa (cómo se ve), **JavaScript** = los músculos (qué hace, p. ej. llamar a la API con `fetch`).
+- Instalar la extensión **Live Server** en VS Code (sirve la página en `127.0.0.1:5500`, el puerto que ya está en la lista de CORS).
+- Crear la carpeta `web/` (en la raíz, **mirar la ruta** antes de crearla) y `web/index.html` con lo mínimo: etiquetas, título, un párrafo.
+- Antes de empezar, repaso de 1 minuto: 404 vs. 200 `[]` vs. 422 vs. 500; `_humana` = hoja / nombres cortos = formulario.
+- Predecir antes de ejecutar, **escribiendo la predicción antes**.
 - Terminar con `git add → commit → push`.
 
 > Al terminar cada sesión, actualiza la bitácora y el "Próximo paso" de este archivo (pídeme permiso antes).
