@@ -15,6 +15,7 @@ class TicketDB(Base):
     categoria: Mapped[str]
     categoria_humana: Mapped[str | None]
     prioridad: Mapped[str]
+    prioridad_humana: Mapped[str | None] 
     confianza: Mapped[float]
     revision_humana: Mapped[bool]
     

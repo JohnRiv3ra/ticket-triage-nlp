@@ -27,7 +27,9 @@ class Ticket(BaseModel):
 
 
 class Correccion(BaseModel):
-    categoria: str
+    categoria: str | None = None
+    prioridad: str | None = None
+
 
 def fila_a_diccionario(fila):
     return {
@@ -37,6 +39,7 @@ def fila_a_diccionario(fila):
         "categoria": fila.categoria,
         "categoria_humana": fila.categoria_humana,
         "prioridad": fila.prioridad,
+        "prioridad_humana": fila.prioridad_humana,
         "confianza": fila.confianza,
         "revision_humana": fila.revision_humana
     }
@@ -96,7 +99,10 @@ def corregir_ticket(id_ticket: int, correccion: Correccion):
         fila = sesion.get(TicketDB, id_ticket)
         if fila is None:
             raise HTTPException(status_code=404, detail="Ticket no encontrado")
-        fila.categoria_humana = correccion.categoria
+        if correccion.prioridad is not None:  
+            fila.prioridad_humana = correccion.prioridad
+        if correccion.categoria is not None:
+            fila.categoria_humana = correccion.categoria
         fila.revision_humana = False
         sesion.commit()
         return fila_a_diccionario(fila)
