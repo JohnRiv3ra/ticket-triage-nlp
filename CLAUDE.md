@@ -1,7 +1,7 @@
 # Ticket Triage NLP — contexto para Claude
 
 ## Quién soy y cómo quiero aprender
-- Soy John, estudiante de software. Trabajo, así que dedico **1 hora diaria** a este proyecto.
+- Soy John, estudiante de software. Trabajo, así que dedico **1 hora diaria** a este proyecto. **Desde 2026-12-10 tengo un trabajo nuevo y menos tiempo** → sesiones cortas (~30 min) que terminen con algo visible.
 - Nivel: sé lo básico de programación. No conozco HTML ni JavaScript.
 - Uso **Windows**. Mi proyecto está en `R:\PROYECTOS_SISTEMAS\ticket-triage-nlp`.
 - Repositorio: https://github.com/JohnRiv3ra/ticket-triage-nlp
@@ -58,7 +58,7 @@ Cuando el modelo en inglés funcione, agregar español y **comparar con métrica
 | 1. Python | 3 semanas | Variables, funciones, listas, diccionarios, archivos | ✅ Completada (7 sesiones, 2026-10-25 → 2026-10-30) |
 | 2. El modelo | 4 semanas | pandas, limpieza de texto, TF-IDF, métricas (accuracy, F1, matriz de confusión) | ✅ Completada (19 sesiones, 2026-10-30 → 2026-11-09) |
 | 3. API | 3 semanas | FastAPI, endpoints, SQLite | ✅ Completada (12 sesiones, 2026-11-10 → 2026-12-08) |
-| 4. Web básica | 4 semanas | HTML, CSS, JavaScript | 🔜 Siguiente |
+| 4. Web básica | 4 semanas | HTML, CSS, JavaScript | 🚧 En curso (desde 2026-12-10) |
 | 5. React | 4 semanas | Componentes, estado, llamadas a la API | ⏳ |
 | 6. Pulido | 2–3 semanas | README, despliegue, extras | ⏳ |
 
@@ -547,13 +547,20 @@ Cuando el modelo en inglés funcione, agregar español y **comparar con métrica
   - Prueba final (`tickets.db` nuevo): `POST` "The app is slow" → `PATCH {"categoria": "Technical Support"}` → `PATCH {"prioridad": "high"}` → `Product Support / Technical Support / low / high` (4 predicciones ✅ ✅ ✅ ✅). La corrección de categoría **sobrevivió** al segundo `PATCH`.
   - **Fase 3 completa.** La API clasifica (categoría, prioridad, confianza + reglas de revisión), guarda con fecha, lista con filtros y orden, muestra uno por `id` (404), corrige categoría y prioridad sin borrar al modelo, y tiene CORS para la página web. Queda para la Fase 6: contar errores del modelo con las correcciones y reentrenar.
 
+- **2026-12-10 — Fase 4, sesión 1 (¿qué es HTML? + mi primera página).** Commit y push hechos (`af05b3f`). Archivo `web/index.html`.
+  - Entré a un **trabajo nuevo** y tengo menos tiempo; la Fase 2 se me hizo muy larga → acordamos **sesiones cortas (~30 min)** que terminen con algo visible. Al empezar creí que seguía la Fase 3, pero ya estaba completa.
+  - Repaso: `_humana` = hoja / nombres cortos = formulario ✅. Códigos: dije **200** para `/tickets/99` y **400 + `HTTPException`** para la lista vacía (probablemente cruzadas; la herramienta era correcta, el número es **404**) y no supe el del formulario mal llenado → **422** (`pydantic`, antes de entrar a la función). Tabla: **200 `[]`** lista sin coincidencias, **404** tu `if fila is None`, **422** formulario mal llenado, **500** nadie lo atrapó. **Cuarta sesión con este tema** → en la Fase 4 la página tendrá que **reaccionar** a estos códigos (buena práctica real).
+  - Para qué: `/docs` es una herramienta de programador; la **página web** es el cliente de verdad (caja de texto + botón + panel con la bandeja). Tres piezas: **HTML** = esqueleto, **CSS** = ropa, **JavaScript** = músculos.
+  - Instalé **Live Server**. Predije el puerto **5500** ✅ (el de mi lista de CORS). Sirve desde la raíz → `127.0.0.1:5500/web/index.html` ✅.
+  - **Etiqueta** = caja con nombre: `<h1>…</h1>` (se abre, contenido, se cierra con `/`). `<!DOCTYPE html>` (primera línea, no se cierra) → `<html>` (envuelve todo) → `<head>` (información **sobre** la página; `<title>` = texto de la **pestaña**) + `<body>` (**lo que se ve**: `<h1>` título, `<p>` párrafo). La sangría no es obligatoria en HTML, pero muestra qué caja está dentro de cuál. Predije que `<title>` sale "arriba a la izquierda" ✅ (la pestaña).
+  - `<h1>` a `<h6>` = niveles de título; `<h2>` para secciones (*Bandeja de revisión humana*). Predije "más pequeño que el `<h1>`" ✅. Live Server recarga al guardar (como `--reload`).
+  - Error sin mensaje: otra vez **carpeta anidada** (`web\web\index.html`). Además quedaron **dos** `index.html`: el de `web/` vacío (0 bytes) y mi código en `web\web\` (la pestaña abierta) → Live Server mostraba la página **en blanco**. `ls` mostró los tamaños (0 vs. 267 bytes). Arreglo: `Move-Item ... -Force` + `Remove-Item web\web`. Lección: pasar el mouse sobre la pestaña muestra la **ruta completa**.
+
 ## Próximo paso
-**Fase 4, sesión 1: ¿qué es HTML? + mi primera página.**
-- Para qué: hasta ahora el "cliente" era `/docs`; la Fase 4 construye la **página web** (formulario para escribir el ticket + panel con la bandeja de revisión). En la analogía del restaurante, la página es **el cliente** que le habla al mesero (la API).
-- Las 3 piezas: **HTML** = el esqueleto (qué hay en la página), **CSS** = la ropa (cómo se ve), **JavaScript** = los músculos (qué hace, p. ej. llamar a la API con `fetch`).
-- Instalar la extensión **Live Server** en VS Code (sirve la página en `127.0.0.1:5500`, el puerto que ya está en la lista de CORS).
-- Crear la carpeta `web/` (en la raíz, **mirar la ruta** antes de crearla) y `web/index.html` con lo mínimo: etiquetas, título, un párrafo.
-- Antes de empezar, repaso de 1 minuto: 404 vs. 200 `[]` vs. 422 vs. 500; `_humana` = hoja / nombres cortos = formulario.
+**Fase 4, sesión 2: el formulario (`<textarea>` + `<button>`).** Sesión corta (~30 min).
+- Para qué: es la versión "de verdad" del "Try it out" de `/docs`: el usuario escribe su ticket y presiona un botón. Hoy solo el **esqueleto** (todavía no hace nada al presionar; los "músculos" = JavaScript vienen después).
+- Antes de empezar, repaso de 1 minuto: `<head>` vs. `<body>`; qué es `<title>`; 404 vs. 200 `[]` vs. 422 (seguir repasando).
+- Encender: abrir `web/index.html` con Live Server (clic derecho → "Open with Live Server"). **Mirar la ruta de la pestaña** antes de editar.
 - Predecir antes de ejecutar, **escribiendo la predicción antes**.
 - Terminar con `git add → commit → push`.
 
