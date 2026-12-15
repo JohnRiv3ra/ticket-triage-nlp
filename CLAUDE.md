@@ -556,11 +556,31 @@ Cuando el modelo en inglés funcione, agregar español y **comparar con métrica
   - `<h1>` a `<h6>` = niveles de título; `<h2>` para secciones (*Bandeja de revisión humana*). Predije "más pequeño que el `<h1>`" ✅. Live Server recarga al guardar (como `--reload`).
   - Error sin mensaje: otra vez **carpeta anidada** (`web\web\index.html`). Además quedaron **dos** `index.html`: el de `web/` vacío (0 bytes) y mi código en `web\web\` (la pestaña abierta) → Live Server mostraba la página **en blanco**. `ls` mostró los tamaños (0 vs. 267 bytes). Arreglo: `Move-Item ... -Force` + `Remove-Item web\web`. Lección: pasar el mouse sobre la pestaña muestra la **ruta completa**.
 
+- **2026-12-12 — Fase 4, sesión 2 (formulario: `<textarea>` + `<button>`).** Commit y push hechos (`a415d05`). En `web/index.html`.
+  - Repaso: `<head>` = "el título" / `<body>` = "los párrafos" → a medias: `<head>` = información **sobre** la página que **no se ve**; `<body>` = **todo lo que se ve**. `<title>` → dije "dentro de la página" ❌ (es la **pestaña**; en la sesión 1 lo había dicho bien). Formulario mal llenado → "no sé", y luego lo razoné: **422 por `pydantic`** ✅. Truco: **4-2-2 = formulario mal llenado**. Quedó pendiente responder quién lanza el **404** (mi `if fila is None` + `HTTPException`).
+  - Para qué: `<textarea>` = caja de texto grande (como la casilla `texto` de `Ticket(BaseModel)`); `<button>` = el "Execute" de `/docs`. Agregué la sección `<h2>Nuevo ticket</h2>`.
+  - **Atributo** = información extra **dentro** de la etiqueta de apertura, `nombre="valor"` (como `max_iter=1000`). `placeholder` = texto gris de ayuda que se borra al escribir. `<textarea></textarea>` va vacío (lo de adentro aparecería ya escrito).
+  - Predicciones: "uno debajo del otro" ❌ → salieron **uno al lado del otro**. Cajas **de bloque** (`<h1>`, `<h2>`, `<p>`: ocupan toda la fila) vs. **en línea** (`<textarea>`, `<button>`: solo lo que necesitan). Analogía del cuaderno: un título ocupa su renglón; las palabras van una al lado de otra. Botón "no hace nada" ✅ (falta JavaScript).
+  - Dije "no hemos tocado **Java**" → ojo: **Java y JavaScript son lenguajes distintos** (solo comparten el nombre por marketing). En el navegador corre **JavaScript**.
+  - **`<br>`** = salto de línea (como `"\n"`), **no se cierra**. Predije que el botón bajaría ✅.
+
+- **2026-12-15 — Fase 4, sesión 3 (tildes + primer CSS en archivo separado).** Archivos `web/index.html` y `web/estilos.css`.
+  - Repaso **3 de 3** ✅: el **404** lo lanza **mi código** (el 422, `pydantic`); `<h2>` ocupa toda la fila; `placeholder` es un **atributo**.
+  - **Tildes:** las había quitado del HTML (eso esconde el problema, no lo arregla). Agregué `<meta charset="UTF-8">` al inicio del `<head>` y las devolví. `charset` = la "tabla" para traducir números a letras; misma idea que `encoding="utf-8"` en la Fase 1. Predije que `<meta>` no se vería en la página ✅ (es un dato **sobre** la página).
+  - **Pregunté yo** si no era mejor arquitectura separar el HTML del CSS → **sí** (separar responsabilidades): `index.html` = qué hay, `estilos.css` = cómo se ve, `app.js` (después) = qué hace. `app/main.py` junta formularios, carga de modelos y endpoints: manejable hoy; se puede dividir en la Fase 6.
+  - Conectar: `<link rel="stylesheet" href="estilos.css">` en el `<head>` (parecido a un `import`; `href` se cuenta desde la carpeta de `index.html`).
+  - **Regla de CSS** = selector (a quién) + `{ propiedad: valor; }`, con **punto y coma**. Usé `font-family`, `color`, `width` y `height` (`px` = píxeles).
+  - Predicciones ✅ ✅ ✅: la letra del `body` cambia todos los textos (se **hereda**); el selector `h1` no afecta a los `<h2>`; con un `href` mal escrito la página se ve **sin estilos** (error silencioso).
+  - Por mi cuenta puse varias fuentes: `Arial, Helvetica, sans-serif` = lista de **planes B**; usa la primera que exista en la computadora del usuario.
+  - `<textarea>` y `<button>` **no heredan** la letra → `textarea, button { font-family: inherit; }` (la coma = "a los dos"). Predije que el cambio se notaría más en la caja; **falta confirmar el resultado**.
+
 ## Próximo paso
-**Fase 4, sesión 2: el formulario (`<textarea>` + `<button>`).** Sesión corta (~30 min).
-- Para qué: es la versión "de verdad" del "Try it out" de `/docs`: el usuario escribe su ticket y presiona un botón. Hoy solo el **esqueleto** (todavía no hace nada al presionar; los "músculos" = JavaScript vienen después).
-- Antes de empezar, repaso de 1 minuto: `<head>` vs. `<body>`; qué es `<title>`; 404 vs. 200 `[]` vs. 422 (seguir repasando).
-- Encender: abrir `web/index.html` con Live Server (clic derecho → "Open with Live Server"). **Mirar la ruta de la pestaña** antes de editar.
+**Fase 4, sesión 4: primer JavaScript (que el botón haga algo).** Sesión corta (~30 min).
+- Antes: confirmar que la regla `inherit` está en `estilos.css` y qué cambió en la caja y el botón.
+- Repaso de 1 minuto: selector / propiedad / valor; para qué sirve `<link>`; qué significa que la letra se **hereda**.
+- Para qué: hoy el botón no hace nada. Primer paso: crear `web/app.js`, conectarlo con `<script>` y que al hacer clic se **lea** el texto de la caja y se muestre en la página. Todavía **sin** llamar a la API (`fetch` viene en la sesión siguiente).
+- Conceptos nuevos, de uno en uno: `id` en HTML (nombre único para encontrar una etiqueta), variable en JavaScript (`const`) y evento `click`.
+- Encender: `web/index.html` con Live Server. **Mirar la ruta de la pestaña** antes de editar.
 - Predecir antes de ejecutar, **escribiendo la predicción antes**.
 - Terminar con `git add → commit → push`.
 
