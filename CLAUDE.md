@@ -574,13 +574,25 @@ Cuando el modelo en inglés funcione, agregar español y **comparar con métrica
   - Por mi cuenta puse varias fuentes: `Arial, Helvetica, sans-serif` = lista de **planes B**; usa la primera que exista en la computadora del usuario.
   - `<textarea>` y `<button>` **no heredan** la letra → `textarea, button { font-family: inherit; }` (la coma = "a los dos"). Predije que el cambio se notaría más en la caja; **falta confirmar el resultado**.
 
+- **2026-12-19 — Fase 4, sesión 4 (primer JavaScript: el botón lee la caja).** Archivos `web/index.html` y `web/app.js`.
+  - La regla `inherit` estaba en `estilos.css` ✅ (no confirmé qué cambió en la caja y el botón).
+  - Repaso: selector / propiedad / valor ✅; herencia ✅; dije que `<link>` sirve "para las tildes" ❌ → eso es `<meta charset>`; **`<link>` conecta `estilos.css`** (como un `import`).
+  - **`id`** = nombre único de una etiqueta para que JavaScript la encuentre (como el `id` de un ticket): `<textarea id="texto">`, `<button id="boton">`. Predije que algo cambiaría al verla ❌ → **no cambia nada visible**; es solo un nombre.
+  - `web/app.js` creado en la carpeta correcta (sin carpeta anidada 👏). `alert("...")` = ventanita (como `print`, solo para probar). Conectar con `<script src="app.js"></script>`.
+  - Predicciones ✅ ✅: el `alert` sale **una vez** al cargar (el script corre de arriba hacia abajo); con `src` mal escrito **no sale nada** (error silencioso, como el `href`). Los errores de JavaScript se ven en **F12 → Console** (la "terminal de `uvicorn`" del navegador).
+  - Error: puse el `<script>` antes de **`<body>`** en vez de antes de **`</body>`** (con `/`). Con el `alert` funcionaba, pero al buscar `#texto` la caja aún no existiría (como usar una variable antes de crearla). Lo moví al final del `body`.
+  - `const boton = document.getElementById("boton")` (variable + buscar por `id`; JavaScript distingue mayúsculas) y `boton.addEventListener("click", function () { ... })` = el código **espera** al clic, como un endpoint con `@app.post`. Bloques con **llaves `{ }`** y `;` al final. Predicciones ✅ ✅: nada al cargar, una ventanita por clic.
+  - `<p id="resultado"></p>` vacío + `caja.value` (**leer** lo escrito, como `ticket.texto`) + `resultado.textContent = "Escribiste: " + texto` (**escribir**, como `fila.categoria = ...`). Las búsquedas van **fuera** de la función (una vez, como cargar los `.pkl`); `caja.value` va **dentro** (cambia en cada clic).
+  - Predicciones ✅ ✅ ✅: sale debajo del botón, se **reemplaza** (no se agrega) y con la caja vacía sale `"Escribiste: "` **sin error**. Ojo: `""` es un `str` válido para `pydantic` → un ticket vacío llegaría al modelo y se guardaría. Atajarlo en la página con un `if` (pregunta para la próxima sesión).
+  - Hoy acerté casi todas las predicciones.
+
 ## Próximo paso
-**Fase 4, sesión 4: primer JavaScript (que el botón haga algo).** Sesión corta (~30 min).
-- Antes: confirmar que la regla `inherit` está en `estilos.css` y qué cambió en la caja y el botón.
-- Repaso de 1 minuto: selector / propiedad / valor; para qué sirve `<link>`; qué significa que la letra se **hereda**.
-- Para qué: hoy el botón no hace nada. Primer paso: crear `web/app.js`, conectarlo con `<script>` y que al hacer clic se **lea** el texto de la caja y se muestre en la página. Todavía **sin** llamar a la API (`fetch` viene en la sesión siguiente).
-- Conceptos nuevos, de uno en uno: `id` en HTML (nombre único para encontrar una etiqueta), variable en JavaScript (`const`) y evento `click`.
-- Encender: `web/index.html` con Live Server. **Mirar la ruta de la pestaña** antes de editar.
+**Fase 4, sesión 5: `fetch` (el botón llama a `POST /clasificar`).** Sesión corta (~30 min).
+- Antes: confirmar que el commit de la sesión 4 se subió (`git status`, `git log -1`).
+- Repaso de 1 minuto: para qué sirve el `id`; por qué el `<script>` va antes de `</body>`; diferencia entre `.value` y `.textContent`; dónde se ven los errores de JavaScript (F12 → Console).
+- Pregunta pendiente: ¿cómo evitar mandar un ticket **vacío**? (`if` en JavaScript antes de llamar a la API).
+- Para qué: en vez de repetir el texto, mandarlo a la API y mostrar **categoría, prioridad y confianza**. Conceptos nuevos, de uno en uno: `fetch`, JSON desde JavaScript y esperar la respuesta (`async`/`await`). Aquí se pone a prueba el **CORS** de la Fase 3.
+- Encender **las dos cosas**: `.venv\Scripts\Activate.ps1` → `uvicorn app.main:app --reload` (terminal) **y** `web/index.html` con Live Server.
 - Predecir antes de ejecutar, **escribiendo la predicción antes**.
 - Terminar con `git add → commit → push`.
 
